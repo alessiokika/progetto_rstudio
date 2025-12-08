@@ -1,0 +1,463 @@
+---
+title: "Progetto di Ottimizzazione"
+author: |
+  | Nome Cognome - Matricola: 123456
+  | Nome Cognome - Matricola: 789012
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# Ottimizzazione Libera
+
+## Introduzione
+
+**Descrizione generale del problema:**
+Si vuole determinare i punti di massimo e minimo di una funzione di due variabili reali, rappresentante una funzione di profitto aziendale.
+
+**Descrizione della funzione analizzata:**
+Consideriamo la funzione $f: \mathbb{R}^2 \to \mathbb{R}$ definita da:
+$$f(x, y) = -x^2 - y^2 + 4x + 6y - 8$$
+
+**Significato economico:**
+La funzione rappresenta il profitto di un'azienda in funzione di due variabili decisionali $x$ e $y$ (ad esempio, quantità prodotte di due beni). I termini quadratici negativi rappresentano i costi crescenti al crescere della produzione.
+
+**Modello matematico adottato:**
+Ottimizzazione libera mediante calcolo differenziale: ricerca dei punti critici tramite annullamento del gradiente e classificazione mediante matrice Hessiana.
+
+**Sintesi dei risultati:**
+La funzione ammette un unico punto critico in $(2, 3)$ che risulta essere un massimo locale (e globale).
+
+**Librerie R utilizzate:**
+```{r}
+library(plotly)
+```
+
+## Studio Analitico
+
+### Dominio
+
+Il dominio della funzione è:
+$$D = \mathbb{R}^2$$
+
+### Derivate Parziali Prime e Gradiente
+
+Calcoliamo le derivate parziali prime:
+$$\frac{\partial f}{\partial x} = -2x + 4$$
+$$\frac{\partial f}{\partial y} = -2y + 6$$
+
+Il gradiente è:
+$$\nabla f(x, y) = \begin{pmatrix} -2x + 4 \\ -2y + 6 \end{pmatrix}$$
+
+### Determinazione dei Punti Critici
+
+Imponiamo $\nabla f(x, y) = \mathbf{0}$:
+$$\begin{cases} -2x + 4 = 0 \\ -2y + 6 = 0 \end{cases} \Rightarrow \begin{cases} x = 2 \\ y = 3 \end{cases}$$
+
+L'unico punto critico è $P_0 = (2, 3)$.
+
+### Matrice Hessiana
+
+Calcoliamo le derivate parziali seconde:
+$$\frac{\partial^2 f}{\partial x^2} = -2, \quad \frac{\partial^2 f}{\partial y^2} = -2, \quad \frac{\partial^2 f}{\partial x \partial y} = 0$$
+
+La matrice Hessiana è:
+$$H_f(x, y) = \begin{pmatrix} -2 & 0 \\ 0 & -2 \end{pmatrix}$$
+
+### Studio del Segno della Forma Quadratica
+
+#### Metodo degli Autovalori
+
+Gli autovalori della matrice Hessiana si trovano risolvendo:
+$$\det(H - \lambda I) = 0$$
+$$\det\begin{pmatrix} -2 - \lambda & 0 \\ 0 & -2 - \lambda \end{pmatrix} = (-2 - \lambda)^2 = 0$$
+
+Si ottiene $\lambda_1 = \lambda_2 = -2 < 0$.
+
+Poiché entrambi gli autovalori sono negativi, la matrice Hessiana è **definita negativa**.
+
+#### Metodo dei Minori Principali
+
+Calcoliamo i minori principali dominanti:
+$$H_1^* = -2 < 0$$
+$$H_2^* = \det(H) = (-2)(-2) - 0 = 4 > 0$$
+
+I segni sono alternati a partire da negativo ($H_1^* < 0$, $H_2^* > 0$), quindi la matrice è **definita negativa**.
+
+### Classificazione del Punto Critico
+
+Poiché la matrice Hessiana è definita negativa, il punto $P_0 = (2, 3)$ è un **massimo locale**.
+
+Il valore della funzione nel punto di massimo è:
+$$f(2, 3) = -4 - 9 + 8 + 18 - 8 = 5$$
+
+**Interpretazione economica:** Il profitto massimo dell'azienda è pari a 5 unità monetarie, ottenuto producendo $x = 2$ e $y = 3$ unità dei due beni.
+
+## Studio con Codice R
+
+### Definizione della Funzione e Calcolo del Gradiente
+
+```{r}
+# Definizione della funzione
+f <- function(x, y) {
+  -x^2 - y^2 + 4*x + 6*y - 8
+}
+
+# Derivate parziali
+df_dx <- function(x, y) -2*x + 4
+df_dy <- function(x, y) -2*y + 6
+
+# Gradiente
+gradiente <- function(x, y) {
+  c(df_dx(x, y), df_dy(x, y))
+}
+
+# Verifica del gradiente in alcuni punti
+cat("Gradiente in (0, 0):", gradiente(0, 0), "\n")
+cat("Gradiente in (2, 3):", gradiente(2, 3), "\n")
+```
+
+### Determinazione del Punto Critico
+
+```{r}
+# Risoluzione numerica del sistema
+library(nleqslv)
+
+sistema <- function(v) {
+  x <- v[1]
+  y <- v[2]
+  c(df_dx(x, y), df_dy(x, y))
+}
+
+soluzione <- nleqslv(c(0, 0), sistema)
+punto_critico <- soluzione$x
+cat("Punto critico trovato: (", punto_critico[1], ",", punto_critico[2], ")\n")
+```
+
+### Matrice Hessiana e Classificazione
+
+```{r}
+# Matrice Hessiana (costante in questo caso)
+H <- matrix(c(-2, 0,
+              0, -2), nrow = 2, byrow = TRUE)
+print(H)
+
+# Calcolo degli autovalori
+autovalori <- eigen(H)$values
+cat("Autovalori:", autovalori, "\n")
+
+# Classificazione
+if (all(autovalori > 0)) {
+  cat("La matrice Hessiana è definita positiva: MINIMO LOCALE\n")
+} else if (all(autovalori < 0)) {
+  cat("La matrice Hessiana è definita negativa: MASSIMO LOCALE\n")
+} else {
+  cat("La matrice Hessiana è indefinita: PUNTO DI SELLA\n")
+}
+
+# Metodo dei minori principali
+H1 <- H[1, 1]
+H2 <- det(H)
+cat("Minori principali: H1* =", H1, ", H2* =", H2, "\n")
+```
+
+### Valore della Funzione nel Punto Critico
+
+```{r}
+valore_max <- f(punto_critico[1], punto_critico[2])
+cat("Valore della funzione nel punto critico:", valore_max, "\n")
+```
+
+### Derivata Direzionale
+
+Calcoliamo la derivata direzionale nel punto $(1, 1)$ nella direzione del vettore $\mathbf{v} = (1, 1)$ normalizzato.
+
+```{r}
+# Punto e direzione
+p <- c(1, 1)
+v <- c(1, 1)
+v_norm <- v / sqrt(sum(v^2))  # Normalizzazione
+
+# Derivata direzionale = gradiente . v_norm
+grad_p <- gradiente(p[1], p[2])
+deriv_direz <- sum(grad_p * v_norm)
+cat("Derivata direzionale in (1,1) nella direzione (1,1):", deriv_direz, "\n")
+```
+
+### Grafici
+
+#### Grafico della Superficie
+
+```{r}
+# Griglia di punti
+x <- seq(-2, 6, length.out = 50)
+y <- seq(-1, 7, length.out = 50)
+z <- outer(x, y, f)
+
+# Grafico 3D interattivo
+fig <- plot_ly(x = x, y = y, z = z, type = "surface") %>%
+  add_trace(x = punto_critico[1], y = punto_critico[2],
+            z = f(punto_critico[1], punto_critico[2]),
+            type = "scatter3d", mode = "markers",
+            marker = list(size = 8, color = "red"),
+            name = "Massimo") %>%
+  layout(title = "Superficie f(x,y) = -x² - y² + 4x + 6y - 8",
+         scene = list(xaxis = list(title = "x"),
+                      yaxis = list(title = "y"),
+                      zaxis = list(title = "f(x,y)")))
+fig
+```
+
+#### Curve di Livello
+
+```{r}
+# Curve di livello
+fig2 <- plot_ly(x = x, y = y, z = z, type = "contour",
+                contours = list(showlabels = TRUE)) %>%
+  add_trace(x = punto_critico[1], y = punto_critico[2],
+            type = "scatter", mode = "markers",
+            marker = list(size = 12, color = "red", symbol = "x"),
+            name = "Massimo") %>%
+  layout(title = "Curve di Livello",
+         xaxis = list(title = "x"),
+         yaxis = list(title = "y"))
+fig2
+```
+
+---
+
+# Ottimizzazione Vincolata
+
+## Introduzione
+
+**Descrizione generale del problema:**
+Si vuole massimizzare una funzione obiettivo soggetta a un vincolo di uguaglianza, tipico dei problemi di allocazione ottimale delle risorse.
+
+**Descrizione della funzione analizzata:**
+Consideriamo la funzione obiettivo $f: \mathbb{R}^2 \to \mathbb{R}$:
+$$f(x, y) = xy$$
+soggetta al vincolo:
+$$g(x, y) = x + y - 10 = 0$$
+
+**Significato economico:**
+La funzione $f(x, y) = xy$ può rappresentare l'utilità di un consumatore che acquista $x$ unità del bene 1 e $y$ unità del bene 2. Il vincolo $x + y = 10$ rappresenta il budget disponibile (supponendo prezzi unitari per entrambi i beni).
+
+**Modello matematico adottato:**
+Metodo dei moltiplicatori di Lagrange per l'ottimizzazione vincolata.
+
+**Sintesi dei risultati:**
+Il punto di massimo vincolato è $(5, 5)$ con valore della funzione obiettivo pari a 25.
+
+**Librerie R utilizzate:**
+```{r}
+library(plotly)
+library(nleqslv)
+```
+
+## Studio Analitico
+
+### Impostazione del Problema con i Moltiplicatori di Lagrange
+
+Vogliamo risolvere:
+$$\max_{(x,y) \in \mathbb{R}^2} f(x, y) = xy \quad \text{soggetto a} \quad g(x, y) = x + y - 10 = 0$$
+
+Definiamo la funzione Lagrangiana:
+$$\mathcal{L}(x, y, \lambda) = f(x, y) - \lambda \cdot g(x, y) = xy - \lambda(x + y - 10)$$
+
+### Condizioni del Primo Ordine
+
+Calcoliamo le derivate parziali della Lagrangiana:
+$$\frac{\partial \mathcal{L}}{\partial x} = y - \lambda = 0$$
+$$\frac{\partial \mathcal{L}}{\partial y} = x - \lambda = 0$$
+$$\frac{\partial \mathcal{L}}{\partial \lambda} = -(x + y - 10) = 0$$
+
+### Soluzione del Sistema
+
+Dal sistema:
+$$\begin{cases} y = \lambda \\ x = \lambda \\ x + y = 10 \end{cases}$$
+
+Dalla prima e seconda equazione: $x = y = \lambda$
+
+Sostituendo nella terza: $2\lambda = 10 \Rightarrow \lambda = 5$
+
+Quindi: $x^* = 5$, $y^* = 5$, $\lambda^* = 5$
+
+Il punto critico vincolato è $P^* = (5, 5)$.
+
+### Discussione della Natura del Punto
+
+Per verificare che si tratti di un massimo, utilizziamo l'Hessiano orlato.
+
+La matrice Hessiana orlata è:
+$$\bar{H} = \begin{pmatrix} 0 & g_x & g_y \\ g_x & \mathcal{L}_{xx} & \mathcal{L}_{xy} \\ g_y & \mathcal{L}_{yx} & \mathcal{L}_{yy} \end{pmatrix} = \begin{pmatrix} 0 & 1 & 1 \\ 1 & 0 & 1 \\ 1 & 1 & 0 \end{pmatrix}$$
+
+Il determinante dell'Hessiano orlato è:
+$$\det(\bar{H}) = 0 \cdot (0 - 1) - 1 \cdot (0 - 1) + 1 \cdot (1 - 0) = 0 + 1 + 1 = 2 > 0$$
+
+Per un problema con $n = 2$ variabili e $m = 1$ vincolo, se $\det(\bar{H}) > 0$, il punto critico è un **massimo vincolato**.
+
+### Valore Ottimo
+
+$$f(5, 5) = 5 \cdot 5 = 25$$
+
+**Interpretazione economica:** Il consumatore massimizza la sua utilità allocando equamente il budget tra i due beni, acquistando 5 unità di ciascuno, ottenendo un'utilità pari a 25.
+
+Il moltiplicatore $\lambda^* = 5$ rappresenta l'utilità marginale del reddito: un incremento unitario del budget aumenterebbe l'utilità di circa 5 unità.
+
+## Studio con Codice R
+
+### Definizione delle Funzioni
+
+```{r}
+# Funzione obiettivo
+f <- function(x, y) x * y
+
+# Vincolo g(x,y) = 0
+g <- function(x, y) x + y - 10
+
+# Funzione Lagrangiana
+L <- function(x, y, lambda) {
+  x * y - lambda * (x + y - 10)
+}
+```
+
+### Soluzione del Sistema di Lagrange
+
+```{r}
+# Sistema delle condizioni del primo ordine
+sistema_lagrange <- function(v) {
+  x <- v[1]
+  y <- v[2]
+  lambda <- v[3]
+
+  c(y - lambda,           # dL/dx = 0
+    x - lambda,           # dL/dy = 0
+    -(x + y - 10))        # dL/dlambda = 0 (vincolo)
+}
+
+# Risoluzione numerica
+sol <- nleqslv(c(1, 1, 1), sistema_lagrange)
+x_opt <- sol$x[1]
+y_opt <- sol$x[2]
+lambda_opt <- sol$x[3]
+
+cat("Soluzione ottima:\n")
+cat("x* =", x_opt, "\n")
+cat("y* =", y_opt, "\n")
+cat("lambda* =", lambda_opt, "\n")
+cat("f(x*, y*) =", f(x_opt, y_opt), "\n")
+```
+
+### Verifica con Hessiano Orlato
+
+```{r}
+# Hessiano orlato
+H_orlato <- matrix(c(0, 1, 1,
+                     1, 0, 1,
+                     1, 1, 0), nrow = 3, byrow = TRUE)
+print(H_orlato)
+
+det_H_orlato <- det(H_orlato)
+cat("Determinante Hessiano orlato:", det_H_orlato, "\n")
+
+if (det_H_orlato > 0) {
+  cat("Il punto critico è un MASSIMO VINCOLATO\n")
+} else if (det_H_orlato < 0) {
+  cat("Il punto critico è un MINIMO VINCOLATO\n")
+}
+```
+
+### Grafici
+
+#### Superficie, Vincolo e Punto Ottimo
+
+```{r}
+# Griglia per la superficie
+x_grid <- seq(0, 10, length.out = 50)
+y_grid <- seq(0, 10, length.out = 50)
+z_grid <- outer(x_grid, y_grid, f)
+
+# Punti sul vincolo x + y = 10
+t <- seq(0, 10, length.out = 100)
+x_vincolo <- t
+y_vincolo <- 10 - t
+z_vincolo <- f(x_vincolo, y_vincolo)
+
+# Grafico 3D
+fig3 <- plot_ly() %>%
+  add_surface(x = x_grid, y = y_grid, z = z_grid,
+              opacity = 0.7, name = "f(x,y) = xy",
+              colorscale = "Viridis") %>%
+  add_trace(x = x_vincolo, y = y_vincolo, z = z_vincolo,
+            type = "scatter3d", mode = "lines",
+            line = list(color = "red", width = 5),
+            name = "Vincolo x+y=10") %>%
+  add_trace(x = x_opt, y = y_opt, z = f(x_opt, y_opt),
+            type = "scatter3d", mode = "markers",
+            marker = list(size = 10, color = "green"),
+            name = "Massimo vincolato") %>%
+  layout(title = "Ottimizzazione Vincolata: max xy soggetto a x+y=10",
+         scene = list(xaxis = list(title = "x"),
+                      yaxis = list(title = "y"),
+                      zaxis = list(title = "f(x,y)")))
+fig3
+```
+
+#### Curve di Livello con Vincolo
+
+```{r}
+# Curve di livello con vincolo
+fig4 <- plot_ly(x = x_grid, y = y_grid, z = z_grid, type = "contour",
+                contours = list(showlabels = TRUE),
+                name = "Curve di livello") %>%
+  add_trace(x = x_vincolo, y = y_vincolo,
+            type = "scatter", mode = "lines",
+            line = list(color = "red", width = 3),
+            name = "Vincolo x+y=10") %>%
+  add_trace(x = x_opt, y = y_opt,
+            type = "scatter", mode = "markers",
+            marker = list(size = 15, color = "green", symbol = "star"),
+            name = "Massimo (5, 5)") %>%
+  layout(title = "Curve di Livello e Vincolo",
+         xaxis = list(title = "x"),
+         yaxis = list(title = "y"))
+fig4
+```
+
+---
+
+# Conclusioni
+
+## Sintesi del Lavoro Svolto
+
+In questo progetto sono stati affrontati due problemi di ottimizzazione:
+
+1. **Ottimizzazione libera:** È stata analizzata la funzione $f(x, y) = -x^2 - y^2 + 4x + 6y - 8$, rappresentante una funzione di profitto. Attraverso lo studio del gradiente e della matrice Hessiana, è stato determinato che il punto $(2, 3)$ è un massimo globale con valore $f(2, 3) = 5$.
+
+2. **Ottimizzazione vincolata:** È stato risolto il problema di massimizzazione della funzione $f(x, y) = xy$ soggetta al vincolo $x + y = 10$, utilizzando il metodo dei moltiplicatori di Lagrange. Il punto ottimo è $(5, 5)$ con valore $f(5, 5) = 25$.
+
+## Risultati Principali
+
+| Problema | Punto Ottimo | Valore Ottimo | Tipo |
+|----------|--------------|---------------|------|
+| Ottimizzazione libera | $(2, 3)$ | $5$ | Massimo globale |
+| Ottimizzazione vincolata | $(5, 5)$ | $25$ | Massimo vincolato |
+
+## Interpretazione Economica
+
+- Nel problema di ottimizzazione libera, l'azienda raggiunge il massimo profitto producendo 2 unità del primo bene e 3 unità del secondo.
+- Nel problema vincolato, il consumatore massimizza la sua utilità allocando equamente il budget tra i due beni.
+
+## Possibili Estensioni Future
+
+- Estensione a problemi con più variabili e più vincoli
+- Analisi di funzioni non quadratiche
+- Studio di vincoli di disuguaglianza (condizioni di Karush-Kuhn-Tucker)
+- Applicazione a problemi economici più complessi (massimizzazione del profitto con vincoli di produzione)
