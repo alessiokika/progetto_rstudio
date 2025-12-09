@@ -1,0 +1,40 @@
+---
+title: "Il mio documento"
+author: "Autore"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+---
+
+# Introduzione
+
+Questo è un esempio di documento R Markdown con indice flottante.
+
+## Sottosezione 1.1
+
+Contenuto della sottosezione.
+
+## Sottosezione 1.2
+
+Altro contenuto.
+
+# Metodologia
+
+Descrizione della metodologia.
+
+## Dati
+
+Informazioni sui dati.
+
+# Risultati
+
+```{r esempio}
+summary(cars)
+```
+
+# Conclusioni
+
+Le conclusioni del documento.
